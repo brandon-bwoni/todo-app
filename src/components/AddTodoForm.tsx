@@ -2,7 +2,12 @@ import { useState } from "react";
 import axios from "axios";
 import { Todo } from "../types/todo";
 
-export const AddTodoForm = () => {
+interface AddTodoFormProps {
+  onAdd: (newTodo: Todo) => void;
+}
+
+
+export const AddTodoForm = ({ onAdd }: AddTodoFormProps) => {
     const [todo, setTodo] = useState({
         title: "",
         description: ""
@@ -24,7 +29,6 @@ export const AddTodoForm = () => {
                 const todosResponse = await axios.get<Todo[]>("http://localhost:3001/data")
                 const dbTodos = todosResponse.data
 
-  
 
                 // Generate a new todo ID
                 const addID = (prev:Todo[]) => {
@@ -40,12 +44,16 @@ export const AddTodoForm = () => {
                   description: todo.description,
                   completed: false,
                   createdAt: new Date().toISOString(),
-                  updatedAt: null
+                  updatedAt: new Date().toISOString()
                 }
 
                 // Send the todo to the DB
                 const response = await axios.post("http://localhost:3001/data", dbTodo)
                 console.log('Todo created:', response.data)
+
+                // Notify parent component
+                    onAdd(response.data)
+
                     setTodo({
                         title: "",
                         description: ""
@@ -70,8 +78,8 @@ export const AddTodoForm = () => {
     }
 
     return (
-    <div className="bg-white p-6 rounded-md shadow-lg relative">
-      <h1 className="text-lg font-semibold text-blue-950 text-center py-3">Add A New Task</h1>
+    <div className="bg-white p-6 rounded-md shadow-md relative">
+      <h1 className="text-lg font-semibold text-gray-950 text-center py-3">Add A New Todo</h1>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <input
@@ -90,7 +98,7 @@ export const AddTodoForm = () => {
               name="description"
               value={todo.description}
               onChange={handleInputChange}
-              placeholder="Add a description (optional)"
+              placeholder="Add a description"
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base font-inherit transition-colors duration-200 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-gray-100 disabled:cursor-not-allowed resize-y min-h-20"
               rows={3}
             />
@@ -100,15 +108,15 @@ export const AddTodoForm = () => {
               type="submit"
               className={`${isLoading ? 'bg-gray-500' : 'bg-sky-500'} hover:bg-sky-600 hover:cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl`}
             >
-              {isLoading ? 'Adding...' : 'Add Todo'}
+              {isLoading ? (
+                            <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                            </>
+                        ) : (
+                            'Add Todo'
+                        )}
             </button>
-              <button
-                type="button"
-                disabled={isLoading}
-                className="bg-transparent hover:bg-gray-200 hover:cursor-pointer disabled:cursor-not-allowed text-blue-950 border border-gray-200 px-4 py-2 rounded-xl"
-              >
-                Cancel
-              </button>
+              
           </div>
       </form>
     </div>

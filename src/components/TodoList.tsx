@@ -1,12 +1,12 @@
 import { TodoItem } from "./TodoItem"
-import { data } from "../data/todos.json"
+import { TodoListProps } from "../types/todo";
 
 
-export const TodoList = () => {
+export const TodoList = ({ todos }: TodoListProps) =>  {
   return (
     <div className=" bg-white rounded-xl shadow-md overflow-hidden">
         <div className="flex flex-col">
-            {data.map((todo) => {
+            {todos.map((todo) => {
                 return(
                     <TodoItem
                         key={todo.id}

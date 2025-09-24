@@ -72,7 +72,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     }
 
     return (
-        <div className="bg-white p-6 rounded-md shadow-lg relative">
+        <div className="bg-white p-6 rounded-md shadow-md relative">
             <h1 className="text-lg font-semibold text-blue-950 text-center py-3">Edit Task</h1>
             <form onSubmit={handleSubmit}>
                 <div className="mb-4">
@@ -104,9 +104,15 @@ const handleSubmit = async (e: React.FormEvent) => {
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className={`${isLoading ? 'bg-gray-500' : 'bg-sky-500'} hover:bg-sky-600 hover:cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl`}
+                        className={`${isLoading ? 'bg-gray-500' : 'bg-sky-500'} hover:bg-sky-600 hover:cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl flex items-center gap-2`}
                     >
-                        {isLoading ? 'Updating...' : 'Update Todo'}
+                        {isLoading ? (
+                            <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                            </>
+                        ) : (
+                            'Update Todo'
+                        )}
                     </button>
                     <button
                         type="button"

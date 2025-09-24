@@ -28,10 +28,26 @@ export const TodoItem = ({
       const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
       const [isCompleted, setIsCompleted] = useState(completed)
 
+       // Local state for todo data that can be updated
+      const [localTodo, setLocalTodo] = useState({
+        title,
+        description,
+        updatedAt
+      })
+
       // Function to format date to human-readable format
-      const formatDate = (dateString: string): string => {
+      const formatDate = (dateString: string | null): string => {
+        if (!dateString) {
+          return "Never"
+        }
+
         try {
           const date = new Date(dateString)
+          // Check if date is valid
+          if (isNaN(date.getTime())) {
+            return "Never"
+          }
+          
           return date.toLocaleString('en-US', {
             year: 'numeric',
             month: 'short',
@@ -41,7 +57,8 @@ export const TodoItem = ({
             hour12: true
           })
         } catch (error) {
-          return dateString // Return original if parsing fails
+          console.error("Error while parsing date", error)
+          return "Never"
         }
       }
 
@@ -89,8 +106,8 @@ export const TodoItem = ({
           // Update the Todo on the server
           const updatedTodo: Todo = {
             id,
-            title,
-            description,
+            title: localTodo.title,
+            description: localTodo.description,
             completed: newCompletedStatus,
             createdAt,
             updatedAt: new Date().toISOString()
@@ -98,9 +115,15 @@ export const TodoItem = ({
           }
 
           const response = await axios.put(`http://localhost:3001/data/${id}`, updatedTodo)
-          console.log("Todo completion status update", response.data)
+          console.log("Todo completion status updated", response.data)
 
-          // Notify patent component
+          // Update local state with new updatedAt
+          setLocalTodo(prev => ({
+            ...prev,
+            updatedAt: response.data.updatedAt
+          }))
+
+          // Notify parent component
           onUpdate?.(response.data)
         } catch (error) {
           console.error(error)
@@ -117,15 +140,26 @@ export const TodoItem = ({
 
       // Handle click edit event
       const handleEditClick = () => {
+        if(isCompleted) return
         setIsEditModalOpen(true)
       }
 
        // Handle completed edit
       const handleEditComplete = (updatedTodo: Todo) => {
-        console.log('Todo updated successfully', updatedTodo)
         setIsEditModalOpen(false)
-        onUpdate?.(updatedTodo)
+
+
+         // Update local state with new todo data
+        setLocalTodo({
+          title: updatedTodo.title,
+          description: updatedTodo.description,
+          updatedAt: updatedTodo.updatedAt
+        })
+
         setIsCompleted(updatedTodo.completed)
+
+        // Notify parent component
+        onUpdate?.(updatedTodo)
       }
        // Handle cancel edit event
       const handleEditCancel = () => {
@@ -156,11 +190,11 @@ export const TodoItem = ({
       // The current todo object for edit
       const currentTodo: Todo = {
         id,
-        title,
-        description,
+        title: localTodo.title,
+        description: localTodo.description,
         completed: isCompleted,
         createdAt,
-        updatedAt
+        updatedAt: localTodo.updatedAt
       }
 
 
@@ -171,7 +205,7 @@ export const TodoItem = ({
 
     return (
       <>
-        <div className="flex items-start  gap-4 p-4 border-b border-sky-50 " key={id}>
+                <div className={`flex items-start gap-4 p-4 border-b border-sky-50 transition-opacity duration-200 ${isCompleted ? 'opacity-50' : 'opacity-100'}`} key={id}>
           <div className="flex-1 ">
             <div className="flex items-center gap-3 ">
               <input
@@ -180,20 +214,20 @@ export const TodoItem = ({
                 onChange={handleCheckboxChange}
                 className="w-4 h-4 cursor-pointer accent-sky-500 disabled:cursor-not-allowed"
               />
-              <h2 className="text-lg font-semibold flex-1 break-words ">
-                {title}
+              <h2 className={`text-lg font-semibold flex-1 break-words transition-all duration-200 ${isCompleted ? 'line-through text-gray-400' : 'text-gray-900'}`}>
+                {localTodo.title}
               </h2>
             </div>
             <div className="flex flex-col gap-2">
-            <p className="text-gray-600 text-sm lg:text-base leading-5 break-words ml-8">
-              {description}
+            <p className={`text-sm lg:text-base leading-5 break-words ml-8 transition-colors duration-200 ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-600'}`}>
+              {localTodo.description}
             </p>
             <div className="flex gap-4 ml-8">
-              <span className="text-xs text-gray-400">
+              <span className={`text-xs transition-colors duration-200 ${isCompleted ? 'text-gray-300' : 'text-gray-400'}`}>
                 Created: {formatDate(createdAt)}
               </span>
-              <span className="text-xs text-gray-400">
-                Updated: {formatDate(updatedAt)} 
+              <span className={`text-xs transition-colors duration-200 ${isCompleted ? 'text-gray-300' : 'text-gray-400'}`}>
+                completedAt: {formatDate(localTodo.updatedAt) } 
               </span>
             </div>
            <p className={`text-xs transition-colors duration-200 font-medium ml-8 ${isCompleted ? 'text-green-500' : 'text-blue-500'}`}>
@@ -205,9 +239,14 @@ export const TodoItem = ({
            items-center">
             <button
               onClick={handleEditClick}
-              className="w-9 h-9  disabled:opacity-50 disabled:cursor-not-allowed rounded-md cursor-pointer  flex items-center justify-center"
+              disabled={isCompleted}
+              className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors duration-200 ${
+                isCompleted 
+                  ? 'opacity-50 cursor-not-allowed' 
+                  : 'cursor-pointer hover:bg-gray-100'
+              }`}
             >
-                <FaRegEdit className="w-4 h-4 text-sky-500" />
+              <FaRegEdit className={`w-4 h-4 transition-colors duration-200 ${isCompleted ? 'text-gray-300' : 'text-sky-500'}`} />
             </button>
             <button
               onClick={handleDeleteClick}
@@ -220,7 +259,7 @@ export const TodoItem = ({
         </div>
 
         {/* Modal Overlay and EditTodoForm */}
-          {isEditModalOpen && (
+          {isEditModalOpen && !isCompleted && (
             <div className="fixed inset-0 bg-black/30 bg-opacity-50 flex items-center justify-center z-50">
               <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
                 <EditTodoForm
@@ -235,7 +274,7 @@ export const TodoItem = ({
           {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
       <DeleteModal
-        title={title}
+        title={localTodo.title}
         isLoading={isLoading}
         handleCancelDelete={handleCancelDelete}
         handleConfirmDelete={handleConfirmDelete}

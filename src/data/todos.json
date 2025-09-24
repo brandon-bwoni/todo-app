@@ -2,19 +2,43 @@
   "data": [
     {
       "id": "1",
-      "title": "Learn Python",
-      "description": "Complete the Python fundamentals course",
+      "title": "Create react a todo app",
+      "description": "Design and implement a single-page To-Do react applications",
       "completed": true,
-      "createdAt": "2024-01-15",
-      "updatedAt": "2025-09-24T13:30:08.631Z"
+      "createdAt": "2025-09-24T21:20:11.419Z",
+      "updatedAt": "2025-09-24T22:07:38.651Z"
     },
     {
       "id": "2",
-      "title": "Code in GO",
-      "description": "Learn the Go programming language",
-      "completed": true,
-      "createdAt": "2025-09-24T13:28:06.196Z",
-      "updatedAt": "2025-09-24T13:28:15.480Z"
+      "title": "Implement REST API requests",
+      "description": "Implement interactions with a REST API by using mock data",
+      "completed": false,
+      "createdAt": "2025-09-24T21:21:51.007Z",
+      "updatedAt": null
+    },
+    {
+      "id": "3",
+      "title": "Implement CRUD Operations",
+      "description": "Simulate API calls using mock data and asynchronous functions",
+      "completed": false,
+      "createdAt": "2025-09-24T21:24:49.759Z",
+      "updatedAt": null
+    },
+    {
+      "id": "4",
+      "title": "State Management and UI/UX",
+      "description": "This demonstrates your ability to handle real-world API patterns without a running backend",
+      "completed": false,
+      "createdAt": "2025-09-24T21:32:18.444Z",
+      "updatedAt": null
+    },
+    {
+      "id": "5",
+      "title": "Drink some coffee",
+      "description": "Pump up some energy",
+      "completed": false,
+      "createdAt": "2025-09-24T21:39:16.649Z",
+      "updatedAt": null
     }
   ]
 }
