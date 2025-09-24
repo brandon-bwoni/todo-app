@@ -1,14 +1,16 @@
 import { TodoItem } from "./TodoItem"
-import { mockTodos } from "../data/todos"
+import { data } from "../data/todos.json"
+
 
 export const TodoList = () => {
   return (
-    <div className="w-[80%] mx-auto my-16 bg-white rounded-xl shadow-lg overflow-hidden">
+    <div className=" bg-white rounded-xl shadow-md overflow-hidden">
         <div className="flex flex-col">
-            {mockTodos.map((todo) => {
+            {data.map((todo) => {
                 return(
                     <TodoItem
                         key={todo.id}
+                        id={todo.id}
                         title={todo.title}
                         description={todo.description}
                         createdAt={todo.createdAt}

@@ -1,8 +1,15 @@
 export interface Todo {
-  id: number;
+  id: string;
   title: string;
   description: string;
-  completed: false;
+  completed: boolean;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null
+}
+
+export interface UpdateTodoRequest {
+  id: string;
+  title?: string;
+  description?: string;
+  completed?: boolean;
 }

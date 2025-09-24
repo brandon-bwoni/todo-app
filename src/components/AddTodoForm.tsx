@@ -1,20 +1,64 @@
 import { useState } from "react";
+import axios from "axios";
+import { Todo } from "../types/todo";
 
 export const AddTodoForm = () => {
     const [todo, setTodo] = useState({
         title: "",
         description: ""
     })
+    const [isLoading, setIsLoading] = useState(false)
 
-    const handleSubmit = (e: React.FormEvent) => {
+
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-       if(todo.title.trim() && todo.description.trim()){
-        console.log('Todo object:', todo)
-        setTodo({
-            title: "",
-            description: ""
-        })
-       }
+
+      
+        if(todo.title.trim() && todo.description.trim()) {
+          setIsLoading(true)
+            setTimeout(async () => {
+              try {
+
+                // Fetch existing todos to generate proper ID
+                const todosResponse = await axios.get<Todo[]>("http://localhost:3001/data")
+                const dbTodos = todosResponse.data
+
+  
+
+                // Generate a new todo ID
+                const addID = (prev:Todo[]) => {
+                    if(prev.length === 0) return "1"
+                    const maxId = Math.max(...prev.map(item => parseInt(item.id.toString())))
+                    return (maxId + 1).toString()
+                }
+
+                // Create a new todo object
+                const dbTodo: Todo = {
+                  id: addID(dbTodos),
+                  title: todo.title,
+                  description: todo.description,
+                  completed: false,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: null
+                }
+
+                // Send the todo to the DB
+                const response = await axios.post("http://localhost:3001/data", dbTodo)
+                console.log('Todo created:', response.data)
+                    setTodo({
+                        title: "",
+                        description: ""
+                    })
+            } catch (error) {
+                console.error('Error creating todo:', error)
+
+            }
+            finally{
+                setIsLoading(false)
+            }
+            }, 3000)
+        }
     }
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -27,6 +71,7 @@ export const AddTodoForm = () => {
 
     return (
     <div className="bg-white p-6 rounded-md shadow-lg relative">
+      <h1 className="text-lg font-semibold text-blue-950 text-center py-3">Add A New Task</h1>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <input
@@ -53,13 +98,14 @@ export const AddTodoForm = () => {
           <div className="flex gap-4 justify-end">
             <button
               type="submit"
-              className="bg-sky-500 hover:bg-sky-600 hover:cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl"
+              className={`${isLoading ? 'bg-gray-500' : 'bg-sky-500'} hover:bg-sky-600 hover:cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl`}
             >
-              Submit
+              {isLoading ? 'Adding...' : 'Add Todo'}
             </button>
               <button
                 type="button"
-                className="bg-transparent hover:bg-gray-200 hover:cursor-pointer disabled:cursor-not-allowed text-black border border-gray-200 px-4 py-2 rounded-xl"
+                disabled={isLoading}
+                className="bg-transparent hover:bg-gray-200 hover:cursor-pointer disabled:cursor-not-allowed text-blue-950 border border-gray-200 px-4 py-2 rounded-xl"
               >
                 Cancel
               </button>

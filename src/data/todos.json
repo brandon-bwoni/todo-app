@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "1",
+      "title": "Learn Python",
+      "description": "Complete the Python fundamentals course",
+      "completed": false,
+      "createdAt": "2024-01-15",
+      "updatedAt": "2024-01-15"
+    },
+    {
+      "id": "2",
+      "title": "Create frontend",
+      "description": "Write frontend code",
+      "completed": false,
+      "createdAt": "2025-09-24T10:07:06.910Z",
+      "updatedAt": null
+    }
+  ]
+}
