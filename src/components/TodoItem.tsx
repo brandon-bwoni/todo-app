@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { FaRegEdit } from "react-icons/fa";
 import { MdDeleteOutline } from "react-icons/md";
@@ -26,6 +26,24 @@ export const TodoItem = ({
       const [isDeleted, setIsDeleted] = useState(false)
       const [isEditModalOpen, setIsEditModalOpen] = useState(false)
       const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+      const [isCompleted, setIsCompleted] = useState(completed)
+
+      // Function to format date to human-readable format
+      const formatDate = (dateString: string): string => {
+        try {
+          const date = new Date(dateString)
+          return date.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          })
+        } catch (error) {
+          return dateString // Return original if parsing fails
+        }
+      }
 
       const deleteTodo = async (todoId: string) => {
         setIsLoading(true)
@@ -34,7 +52,7 @@ export const TodoItem = ({
             // Delete Todo
             await axios.delete(`http://localhost:3001/data/${todoId}`)
             
-            console.log(`Todo with ID ${todoId} deleted succefully`)
+            console.log(`Todo with ID ${todoId} deleted successfully`)
 
             setIsDeleted(true)
             onDelete?.(todoId)
@@ -60,6 +78,40 @@ export const TodoItem = ({
       }
 
       /**
+       * Handle checkbox change
+       */
+      const handleCheckboxChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newCompletedStatus = e.target.checked
+        setIsCompleted(newCompletedStatus)
+
+       setTimeout(async () => {
+         try {
+          // Update the Todo on the server
+          const updatedTodo: Todo = {
+            id,
+            title,
+            description,
+            completed: newCompletedStatus,
+            createdAt,
+            updatedAt: new Date().toISOString()
+
+          }
+
+          const response = await axios.put(`http://localhost:3001/data/${id}`, updatedTodo)
+          console.log("Todo completion status update", response.data)
+
+          // Notify patent component
+          onUpdate?.(response.data)
+        } catch (error) {
+          console.error(error)
+          setIsCompleted(!newCompletedStatus)
+        }
+       }, 3000)
+      }
+
+
+
+      /**
        * Edit logic
        */
 
@@ -70,9 +122,10 @@ export const TodoItem = ({
 
        // Handle completed edit
       const handleEditComplete = (updatedTodo: Todo) => {
-        console.log('Todo upadated successfully', updatedTodo)
+        console.log('Todo updated successfully', updatedTodo)
         setIsEditModalOpen(false)
         onUpdate?.(updatedTodo)
+        setIsCompleted(updatedTodo.completed)
       }
        // Handle cancel edit event
       const handleEditCancel = () => {
@@ -105,7 +158,7 @@ export const TodoItem = ({
         id,
         title,
         description,
-        completed,
+        completed: isCompleted,
         createdAt,
         updatedAt
       }
@@ -123,6 +176,8 @@ export const TodoItem = ({
             <div className="flex items-center gap-3 ">
               <input
                 type="checkbox"
+                checked={isCompleted}
+                onChange={handleCheckboxChange}
                 className="w-4 h-4 cursor-pointer accent-sky-500 disabled:cursor-not-allowed"
               />
               <h2 className="text-lg font-semibold flex-1 break-words ">
@@ -135,12 +190,15 @@ export const TodoItem = ({
             </p>
             <div className="flex gap-4 ml-8">
               <span className="text-xs text-gray-400">
-                Created: {createdAt}
+                Created: {formatDate(createdAt)}
               </span>
               <span className="text-xs text-gray-400">
-                Updated: {updatedAt || "Never"}
+                Updated: {formatDate(updatedAt)} 
               </span>
             </div>
+           <p className={`text-xs transition-colors duration-200 font-medium ml-8 ${isCompleted ? 'text-green-500' : 'text-blue-500'}`}>
+                {isCompleted ? "Completed" : "Pending"}
+              </p>
             </div>
           </div>
           <div className="flex gap-1 flex-shrink-0 justify-center
