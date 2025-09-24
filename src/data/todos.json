@@ -10,8 +10,8 @@
     },
     {
       "id": "2",
-      "title": "Create frontend",
-      "description": "Write frontend code",
+      "title": "Create backend",
+      "description": "Write backend code",
       "completed": false,
       "createdAt": "2025-09-24T10:07:06.910Z",
       "updatedAt": null

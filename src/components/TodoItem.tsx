@@ -2,10 +2,14 @@ import { useState } from "react";
 import axios from "axios";
 import { FaRegEdit } from "react-icons/fa";
 import { MdDeleteOutline } from "react-icons/md";
+
+import { EditTodoForm } from "./EditTodoForm";
+import { DeleteModal } from "./DeleteModal";
 import type { Todo } from '../types/todo';
 
 interface TodoItemsProps extends Todo {
   onDelete?: (id: string) => void;
+  onUpdate?: (updatedTodo: Todo) => void;
 }
 
 export const TodoItem = ({
@@ -14,10 +18,14 @@ export const TodoItem = ({
     description, 
     createdAt, 
     updatedAt,
+    completed,
+    onUpdate,
     onDelete
   }: TodoItemsProps) => {
       const [isLoading, setIsLoading] = useState(false)
       const [isDeleted, setIsDeleted] = useState(false)
+      const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+      const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
 
       const deleteTodo = async (todoId: string) => {
         setIsLoading(true)
@@ -28,7 +36,6 @@ export const TodoItem = ({
             
             console.log(`Todo with ID ${todoId} deleted succefully`)
 
-            // Mark as deleted and notify parent
             setIsDeleted(true)
             onDelete?.(todoId)
 
@@ -36,9 +43,6 @@ export const TodoItem = ({
             if (axios.isAxiosError(error)) {
           console.error('Delete error details:', {
             status: error.response?.status,
-            statusText: error.response?.statusText,
-            url: error.config?.url,
-            method: error.config?.method
           })
           
           if (error.response?.status === 404) {
@@ -49,16 +53,71 @@ export const TodoItem = ({
         }
           } finally{
             setIsLoading(false)
+            setIsDeleteModalOpen(false)
           }
           
         }, 3000)
       }
+
+      /**
+       * Edit logic
+       */
+
+      // Handle click edit event
+      const handleEditClick = () => {
+        setIsEditModalOpen(true)
+      }
+
+       // Handle completed edit
+      const handleEditComplete = (updatedTodo: Todo) => {
+        console.log('Todo upadated successfully', updatedTodo)
+        setIsEditModalOpen(false)
+        onUpdate?.(updatedTodo)
+      }
+       // Handle cancel edit event
+      const handleEditCancel = () => {
+        setIsEditModalOpen(false)
+      }
+
+
+      /**
+       * Delete logic
+       */
+      // Handle click delete event
+      const handleDeleteClick = () => {
+        setIsDeleteModalOpen(true)
+      }
+
+      // Handle delete cancellable
+      const handleCancelDelete = () => {
+        setIsDeleteModalOpen(false)
+      }
+
+      const handleConfirmDelete = () => {
+        deleteTodo(id)
+      }
+     
+
+     
+
+      // The current todo object for edit
+      const currentTodo: Todo = {
+        id,
+        title,
+        description,
+        completed,
+        createdAt,
+        updatedAt
+      }
+
+
 
       if (isDeleted){
         return null
       }
 
     return (
+      <>
         <div className="flex items-start  gap-4 p-4 border-b border-sky-50 " key={id}>
           <div className="flex-1 ">
             <div className="flex items-center gap-3 ">
@@ -87,12 +146,13 @@ export const TodoItem = ({
           <div className="flex gap-1 flex-shrink-0 justify-center
            items-center">
             <button
+              onClick={handleEditClick}
               className="w-9 h-9  disabled:opacity-50 disabled:cursor-not-allowed rounded-md cursor-pointer  flex items-center justify-center"
             >
                 <FaRegEdit className="w-4 h-4 text-sky-500" />
             </button>
             <button
-              onClick={() => deleteTodo(id)}
+              onClick={handleDeleteClick}
               disabled={isLoading}
               className="w-9 h-9 disabled:opacity-50 disabled:cursor-not-allowed rounded-md cursor-pointer flex items-center justify-center"
             >
@@ -100,5 +160,29 @@ export const TodoItem = ({
             </button>
           </div>
         </div>
+
+        {/* Modal Overlay and EditTodoForm */}
+          {isEditModalOpen && (
+            <div className="fixed inset-0 bg-black/30 bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+                <EditTodoForm
+                  todoToEdit={currentTodo}
+                  onEditComplete={handleEditComplete}
+                  onCancel={handleEditCancel}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+      <DeleteModal
+        title={title}
+        isLoading={isLoading}
+        handleCancelDelete={handleCancelDelete}
+        handleConfirmDelete={handleConfirmDelete}
+      />
+    )}
+          </>
     );
 }
